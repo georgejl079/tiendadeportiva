@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AURA Store | Calzado & Indumentaria Premium</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #000000;
+            --accent: #d4a373;
+            --bg: #ffffff;
+            --surface: #f4f4f4;
+            --text-main: #1a1a1a;
+            --text-dim: #777777;
+            --wa-green: #25D366;
+            --danger: #e63946;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text-main); line-height: 1.6; }
+        h1, h2, h3, .luxury-font { font-family: 'Playfair Display', serif; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
+
+        /* Header y Nav */
+        .top-bar { background: var(--primary); color: white; font-size: 0.65rem; text-align: center; padding: 8px; text-transform: uppercase; letter-spacing: 2px; }
+        nav { 
+            padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; 
+            position: sticky; top: 0; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); z-index: 1000; border-bottom: 1px solid #eee;
+        }
+        .logo { font-size: 1.6rem; font-weight: 800; cursor: pointer; }
+        .nav-icons { position: relative; cursor: pointer; font-size: 1.2rem; }
+        .badge { position: absolute; top: -8px; right: -10px; background: var(--accent); color: white; font-size: 0.6rem; padding: 2px 6px; border-radius: 50%; }
+
+        /* Hero Section */
+        .hero { 
+            height: 45vh; background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=1200') center/cover;
+            display: flex; align-items: center; justify-content: center; color: white; text-align: center; padding: 20px;
+        }
+        .hero h1 { font-size: 2.8rem; margin-bottom: 10px; }
+
+        /* Buscador y Chips */
+        .controls-section { padding: 30px 5% 10px; }
+        .search-box { background: var(--surface); padding: 12px 20px; border-radius: 50px; display: flex; align-items: center; margin-bottom: 20px; }
+        .search-box input { border: none; background: transparent; outline: none; width: 100%; margin-left: 10px; font-size: 1rem; }
+        .filter-container { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; }
+        .chip { padding: 8px 22px; border: 1px solid #ddd; border-radius: 50px; white-space: nowrap; cursor: pointer; font-size: 0.8rem; transition: 0.3s; background: white; }
+        .chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Estilo Secciones (Estilo Captura) */
+        .section-header { padding: 40px 5% 10px; }
+        .section-title-wrapper { border-left: 4px solid var(--accent); padding-left: 15px; }
+        .section-subtitle { font-size: 0.7rem; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; }
+        .section-title { font-size: 1.8rem; letter-spacing: 1px; text-transform: uppercase; }
+
+        /* Grid */
+        .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; padding: 20px 5% 40px; }
+        .card { position: relative; cursor: pointer; transition: 0.3s; }
+        .card-img { aspect-ratio: 1/1; background: var(--surface); border-radius: 12px; overflow: hidden; position: relative; }
+        .card-img img { width: 100%; height: 100%; object-fit: contain; padding: 15px; }
+        .card-info { padding: 12px 0; }
+        .card-info h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+        .card-price { font-weight: 800; color: var(--primary); }
+        .tag { position: absolute; top: 10px; left: 10px; background: var(--primary); color: white; font-size: 0.6rem; padding: 4px 8px; border-radius: 4px; font-weight: 700; z-index: 5; }
+
+        /* Modal */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: flex-end; z-index: 5000; backdrop-filter: blur(8px); }
+        .modal.active { display: flex; }
+        .modal-content { background: white; width: 100%; border-radius: 25px 25px 0 0; max-height: 92vh; overflow-y: auto; position: relative; }
+        .close-modal { position: absolute; top: 15px; right: 15px; width: 35px; height: 35px; background: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; }
+        .main-img-area { background: var(--surface); height: 300px; display: flex; align-items: center; justify-content: center; }
+        .main-img-area img { max-width: 80%; max-height: 80%; object-fit: contain; }
+        .details-area { padding: 25px 5%; }
+        .size-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 15px 0; }
+        .size-btn { padding: 12px 5px; border: 1px solid #ddd; background: white; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.8rem; }
+        .size-btn.active { background: black; color: white; border-color: black; }
+        .btn-action { background: var(--primary); color: white; padding: 18px; width: 100%; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+
+        /* Sidebar Carrito */
+        .sidebar { position: fixed; top: 0; right: -100%; width: 100%; max-width: 400px; height: 100vh; background: white; z-index: 6000; transition: 0.4s; padding: 30px; display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,0.1); }
+        .sidebar.active { right: 0; }
+        .cart-item { display: flex; gap: 15px; padding: 10px; background: #f9f9f9; border-radius: 12px; margin-bottom: 10px; align-items: center; }
+        .cart-item img { width: 60px; height: 60px; object-fit: contain; }
+
+        /* Footer */
+        footer { background: #000; color: #fff; padding: 80px 5% 40px; margin-top: 50px; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto; }
+        .footer-col h4 { text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; margin-bottom: 25px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        .footer-col ul { list-style: none; font-size: 0.85rem; color: #aaa; line-height: 2.5; }
+        .footer-col ul li i { margin-right: 10px; color: var(--accent); }
+
+        .wa-float { position: fixed; bottom: 20px; right: 20px; background: var(--wa-green); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; z-index: 4000; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+
+        @media (min-width: 768px) {
+            .products-grid { grid-template-columns: repeat(4, 1fr); }
+            .modal { align-items: center; justify-content: center; }
+            .modal-content { max-width: 850px; border-radius: 20px; overflow: hidden; }
+            .modal-grid { display: grid; grid-template-columns: 1fr 1fr; }
+            .main-img-area { height: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">Envíos Express a toda Bolivia ⚡</div>
+
+    <nav>
+        <div class="logo" onclick="location.reload()">AURA <span style="color:var(--accent)">•</span> STORE</div>
+        <div class="nav-icons" onclick="toggleCart(true)">
+            <i class="fas fa-shopping-bag"></i>
+            <span class="badge" id="cart-count">0</span>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div>
+            <h1 class="luxury-font">AURA 2026</h1>
+            <p style="text-transform: uppercase; letter-spacing: 3px; font-size: 0.75rem;">Calzado & Indumentaria de Alto Rendimiento</p>
+        </div>
+    </header>
+
+    <section class="controls-section">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Buscar producto..." onkeyup="render()">
+        </div>
+        <div class="filter-container">
+            <div class="chip active" onclick="filterType('all', this)">Todos</div>
+            <div class="chip" onclick="filterType('calzado', this)">Calzado</div>
+            <div class="chip" onclick="filterType('ropa', this)">Ropa Deportiva</div>
+        </div>
+    </section>
+
+    <div id="section-calzado">
+        <header class="section-header">
+            <div class="section-title-wrapper">
+                <p class="section-subtitle">01. Colección</p>
+                <h2 class="section-title">Calzado Premium</h2>
+            </div>
+        </header>
+        <main class="products-grid" id="grid-calzado"></main>
+    </div>
+
+    <div id="section-ropa">
+        <header class="section-header">
+            <div class="section-title-wrapper" style="border-color: var(--primary);">
+                <p class="section-subtitle">02. Apparel</p>
+                <h2 class="section-title">Ropa Deportiva</h2>
+            </div>
+        </header>
+        <main class="products-grid" id="grid-ropa"></main>
+    </div>
+
+    <div class="modal" id="modal" onclick="closeModalManual()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="close-modal" onclick="closeModalManual()"><i class="fas fa-times"></i></div>
+            <div class="modal-grid">
+                <div class="main-img-area"><img id="m-img" src=""></div>
+                <div class="details-area">
+                    <h2 id="m-name" class="luxury-font" style="font-size: 1.8rem;"></h2>
+                    <p id="m-price" style="font-size: 1.5rem; font-weight: 800; color: var(--accent); margin: 10px 0;"></p>
+                    <p id="m-desc" style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 20px;"></p>
+                    <p id="m-size-label" style="font-weight: 700; font-size: 0.7rem; text-transform: uppercase;"></p>
+                    <div class="size-grid" id="m-sizes"></div>
+                    <button class="btn-action" onclick="addToCart()">
+                        <span>AÑADIR A LA BOLSA</span>
+                        <i class="fas fa-shopping-cart"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar" id="cart-side">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+            <h2 class="luxury-font">Tu Bolsa</h2>
+            <i class="fas fa-times" onclick="toggleCart(false)" style="cursor:pointer; font-size: 1.2rem;"></i>
+        </div>
+        <div id="cart-items" style="flex:1; overflow-y:auto;"></div>
+        <div style="padding-top:20px; border-top: 1px solid #eee;">
+            <input type="text" id="cust-name" placeholder="Nombre completo para entrega" style="width:100%; padding:14px; border:1px solid #ddd; border-radius:10px; margin-bottom:15px; font-family:inherit;">
+            <div style="display:flex; justify-content:space-between; font-weight:800; font-size: 1.2rem; margin-bottom:20px;">
+                <span>Total:</span><span id="cart-total">Bs. 0</span>
+            </div>
+            <button class="btn-action" style="background:var(--wa-green);" onclick="sendOrder()">
+                <span>PEDIR POR WHATSAPP</span>
+                <i class="fab fa-whatsapp"></i>
+            </button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h2 class="luxury-font" style="font-size: 1.8rem; margin-bottom: 15px;">AURA STORE</h2>
+                <p style="font-size: 0.85rem; color: #aaa; line-height: 1.8;">Boutique especializada en artículos deportivos de alta gama. Envíos garantizados a todo el territorio nacional.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navegación</h4>
+                <ul>
+                    <li><a href="#" style="color:#aaa; text-decoration:none;">Calzado</a></li>
+                    <li><a href="#" style="color:#aaa; text-decoration:none;">Ropa Deportiva</a></li>
+                    <li><a href="#" style="color:#aaa; text-decoration:none;">Nuevos Arribos</a></li>
+                    <li><a href="#" style="color:#aaa; text-decoration:none;">Guía de Tallas</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Atención</h4>
+                <ul>
+                    <li><i class="fas fa-map-marker-alt"></i> Santa Cruz, Bolivia</li>
+                    <li><i class="fas fa-phone"></i> +591 75179990</li>
+                    <li><i class="fas fa-clock"></i> Lun - Sáb: 9:00 - 19:00</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Pagos</h4>
+                <div style="display:flex; gap:15px; font-size: 1.5rem; color: #555;">
+                    <i class="fab fa-cc-visa"></i>
+                    <i class="fab fa-cc-mastercard"></i>
+                    <i class="fas fa-qrcode"></i>
+                </div>
+            </div>
+        </div>
+        <p style="text-align:center; margin-top:60px; font-size: 0.7rem; color: #444;">© 2026 AURA FOOTWEAR & APPAREL. TODOS LOS DERECHOS RESERVADOS.</p>
+    </footer>
+
+    <a href="https://wa.me/59175179990" class="wa-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
+
+    <script>
+        const products = [
+            { id: 1, type: 'calzado', name: 'Cloud Runner Z1', price: 480, tag: 'Bestseller', desc: 'Máximo rendimiento y confort.', sizes: [38, 39, 40, 41, 42], img: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800' },
+            { id: 2, type: 'calzado', name: 'Urban Leather Mocha', price: 550, tag: 'Nuevo', desc: 'Cuero premium para estilo diario.', sizes: [39, 40, 41, 42, 43], img: 'https://images.unsplash.com/photo-1533867617858-e7b97e060509?w=800' },
+            { id: 3, type: 'ropa', name: 'AeroDry Performance Tee', price: 185, tag: 'Premium', desc: 'Transpirabilidad avanzada.', sizes: ['S', 'M', 'L', 'XL'], img: 'https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=800' },
+            { id: 4, type: 'ropa', name: 'Pro-Fit Hoodie', price: 290, tag: 'Nuevo', desc: 'Ajuste atlético y calidez.', sizes: ['S', 'M', 'L'], img: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=800' },
+            { id: 5, type: 'calzado', name: 'Trail Master X', price: 620, tag: 'Outdoor', desc: 'Suela Vibram para todo terreno.', sizes: [40, 41, 42, 43, 44], img: 'https://images.unsplash.com/photo-1520639889313-7272170b1c39?w=800' }
+        ];
+
+        let cart = JSON.parse(localStorage.getItem('aura_cart')) || [];
+        let filter = 'all';
+        let selectedProduct = null;
+        let selectedSize = null;
+
+        window.onpopstate = () => {
+            document.querySelectorAll('.modal, .sidebar').forEach(el => el.classList.remove('active'));
+            document.body.style.overflow = 'auto';
+        };
+
+        function render() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = products.filter(p => (filter === 'all' || p.type === filter) && p.name.toLowerCase().includes(query));
+
+            const calzado = filtered.filter(p => p.type === 'calzado');
+            const ropa = filtered.filter(p => p.type === 'ropa');
+
+            document.getElementById('section-calzado').style.display = calzado.length ? 'block' : 'none';
+            document.getElementById('section-ropa').style.display = ropa.length ? 'block' : 'none';
+
+            document.getElementById('grid-calzado').innerHTML = calzado.map(p => createCard(p)).join('');
+            document.getElementById('grid-ropa').innerHTML = ropa.map(p => createCard(p)).join('');
+        }
+
+        function createCard(p) {
+            return `
+                <div class="card" onclick="openModal(${p.id})">
+                    <div class="tag">${p.tag}</div>
+                    <div class="card-img"><img src="${p.img}"></div>
+                    <div class="card-info">
+                        <h4>${p.name}</h4>
+                        <p class="card-price">Bs. ${p.price}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openModal(id) {
+            selectedProduct = products.find(p => p.id === id);
+            selectedSize = null;
+            document.getElementById('m-name').innerText = selectedProduct.name;
+            document.getElementById('m-price').innerText = `Bs. ${selectedProduct.price}`;
+            document.getElementById('m-desc').innerText = selectedProduct.desc;
+            document.getElementById('m-img').src = selectedProduct.img;
+            document.getElementById('m-size-label').innerText = selectedProduct.type === 'calzado' ? 'Talla (EU)' : 'Talla (Indumentaria)';
+            document.getElementById('m-sizes').innerHTML = selectedProduct.sizes.map(s => `<button class="size-btn" onclick="selectSize('${s}', this)">${s}</button>`).join('');
+            document.getElementById('modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            history.pushState({modal:true}, "");
+        }
+
+        function selectSize(size, btn) {
+            selectedSize = size;
+            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function closeModalManual() { if(document.getElementById('modal').classList.contains('active')) history.back(); }
+
+        function toggleCart(show) {
+            if(show) {
+                document.getElementById('cart-side').classList.add('active');
+                history.pushState({cart:true}, "");
+            } else if(document.getElementById('cart-side').classList.contains('active')) {
+                history.back();
+            }
+        }
+
+        function addToCart() {
+            if(!selectedSize) return alert("Selecciona una talla");
+            cart.push({...selectedProduct, size: selectedSize});
+            updateCart();
+            closeModalManual();
+            setTimeout(() => toggleCart(true), 300);
+        }
+
+        function updateCart() {
+            let total = 0;
+            document.getElementById('cart-items').innerHTML = cart.map((item, index) => {
+                total += item.price;
+                return `<div class="cart-item"><img src="${item.img}"><div style="flex:1"><p style="font-weight:700; font-size:0.8rem;">${item.name}</p><p style="font-size:0.7rem; color:gray;">Talla: ${item.size} | Bs. ${item.price}</p></div><i class="fas fa-trash" style="color:#ccc; cursor:pointer;" onclick="removeItem(${index})"></i></div>`;
+            }).join('');
+            document.getElementById('cart-count').innerText = cart.length;
+            document.getElementById('cart-total').innerText = `Bs. ${total}`;
+            localStorage.setItem('aura_cart', JSON.stringify(cart));
+        }
+
+        function removeItem(i) { cart.splice(i, 1); updateCart(); }
+
+        function filterType(t, btn) {
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            filter = t;
+            render();
+        }
+
+        function sendOrder() {
+            const name = document.getElementById('cust-name').value;
+            if(!cart.length || !name) return alert("Faltan datos");
+            let msg = `👟 *PEDIDO AURA*\n👤 *Cliente:* ${name}\n----------\n`;
+            cart.forEach(i => msg += `• ${i.name} (Talla: ${i.size})\n`);
+            msg += `----------\n*TOTAL:* ${document.getElementById('cart-total').innerText}`;
+            window.open(`https://wa.me/59175179990?text=${encodeURIComponent(msg)}`);
+        }
+
+        render();
+        updateCart();
+    </script>
+</body>
+</html>
